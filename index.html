@@ -259,6 +259,7 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .b-pri { background: var(--pri-soft); color: var(--pri); }
@@ -266,12 +267,32 @@
     .b-warn { background: var(--warn-soft); color: var(--warn); }
     .b-err { background: var(--err-soft); color: var(--err); }
     .b-gray { background: #e2e8f0; color: #334155; }
+    .b-purple { background: #f3e8ff; color: #6b21a8; }
+    .b-teal { background: #ccfbf1; color: #0f766e; }
+    .b-orange { background: #ffedd5; color: #9a3412; }
+
+    .tipo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
 
     .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin: 12px 0;
+    }
+
+    .kpi-grid.single {
+      grid-template-columns: 1fr;
     }
 
     .kpi {
@@ -329,7 +350,7 @@
       margin-bottom: 2px;
     }
 
-    .meta-box b { font-size: 13px; color: var(--text); }
+    .meta-box b { font-size: 13px; color: var(--text); word-break: break-word; }
 
     .local-box {
       background: #fffbeb;
@@ -338,6 +359,52 @@
       padding: 10px 12px;
       margin-top: 10px;
       font-size: 13px;
+    }
+
+    .wireo-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 8px 0 4px 0;
+    }
+
+    .wireo-total {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .mode-switch button {
+      border: 0;
+      background: transparent;
+      color: #475569;
+      padding: 8px 6px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-switch button.active {
+      background: #fff;
+      color: #0f766e;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
     }
 
     .fila-box {
@@ -494,9 +561,9 @@
     </div>
 
     <div id="telaSemToken" class="card hidden">
-      <h2>📷 Leia o QR Code de um palete</h2>
+      <h2>📷 Leia o QR Code de um item</h2>
       <div class="sub">
-        Aponte a câmera do celular para o QR Code impresso na placa do palete para ver o saldo atualizado e registrar retiradas ou trocas de local.
+        Aponte a câmera do celular para o QR Code da placa (papel, livro, wire-o, espiral, caixa ou material de escritório) para consultar o saldo atualizado e registrar retiradas ou trocas de local.
       </div>
       <label>Ou digite o código do QR manualmente (para testes)</label>
       <input id="inputTokenManual" placeholder="Ex: FB1A2B3C4D5E6F" autocapitalize="characters">
@@ -508,7 +575,7 @@
     <div id="telaAuth" class="card hidden">
       <div id="modoLogin">
         <h2>🔐 Identifique-se com seu PIN</h2>
-        <div class="sub">Digite seu PIN pessoal para consultar este papel e registrar cortes ou movimentações.</div>
+        <div class="sub">Digite seu PIN pessoal para consultar este item e registrar retiradas ou movimentações.</div>
 
         <label>Seu PIN</label>
         <input id="inputPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Digite seu PIN">
@@ -590,7 +657,7 @@
           <div class="prog-fill" id="barraProgresso"></div>
         </div>
         <div class="fila-note" id="lblFilaDetalhe">
-          Você já pode escanear o próximo palete — este pedido continua confirmando sozinho.
+          Você já pode escanear o próximo item — este pedido continua confirmando sozinho.
         </div>
       </div>
 
@@ -598,27 +665,28 @@
 
       <div class="tabs">
         <button class="tab-btn active" id="tabBtnConsulta" onclick="abrirAba('consulta')">📊 1. Consulta</button>
-        <button class="tab-btn" id="tabBtnAcao" onclick="abrirAba('acao')">✂️ 2. Corte / Local</button>
+        <button class="tab-btn" id="tabBtnAcao" onclick="abrirAba('acao')">✂️ 2. Saída / Local</button>
       </div>
 
       <div id="abaConsulta">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <div>
+              <div id="itemTipoPill" class="tipo-pill b-pri">📄 Papel</div>
               <h2 id="itemPapel">—</h2>
               <div class="sub" style="margin-bottom:4px;" id="itemSub">—</div>
             </div>
             <span id="itemStatusBadge" class="badge b-gray"></span>
           </div>
 
-          <div class="kpi-grid">
+          <div class="kpi-grid" id="kpiGrid">
             <div class="kpi destaque">
-              <div class="kpi-label">Resmas Disponíveis</div>
+              <div class="kpi-label" id="kpi1Label">Resmas Disponíveis</div>
               <div class="kpi-val" id="kpiResmas">0</div>
               <div class="kpi-sub" id="kpiResmasSub"></div>
             </div>
-            <div class="kpi">
-              <div class="kpi-label">Paletes Disponíveis</div>
+            <div class="kpi" id="kpi2Box">
+              <div class="kpi-label" id="kpi2Label">Paletes Disponíveis</div>
               <div class="kpi-val" id="kpiPaletes">0</div>
               <div class="kpi-sub" id="kpiPaletesSub"></div>
             </div>
@@ -631,19 +699,19 @@
           </div>
 
           <div class="meta-grid">
-            <div class="meta-box"><span>FSC</span><b id="itemFsc">—</b></div>
-            <div class="meta-box"><span>Regime</span><b id="itemRegime">—</b></div>
-            <div class="meta-box"><span>Ref. Palete</span><b id="itemRefPal">—</b></div>
-            <div class="meta-box"><span>Sincronizado em</span><b id="itemAtualizado">—</b></div>
+            <div class="meta-box"><span id="meta1Lbl">FSC</span><b id="meta1Val">—</b></div>
+            <div class="meta-box"><span id="meta2Lbl">Regime</span><b id="meta2Val">—</b></div>
+            <div class="meta-box"><span id="meta3Lbl">Ref. Palete</span><b id="meta3Val">—</b></div>
+            <div class="meta-box"><span id="meta4Lbl">Sincronizado em</span><b id="meta4Val">—</b></div>
           </div>
 
           <div style="margin-top:12px;">
-            <button class="btn btn-pri" onclick="abrirAba('acao')">✂️ Registrar Corte ou Trocar Local →</button>
+            <button class="btn btn-pri" id="btnIrAcao" onclick="abrirAba('acao')">✂️ Registrar Saída ou Trocar Local →</button>
           </div>
         </div>
 
         <div class="card">
-          <h3>🕒 Últimas movimentações deste papel (via QR)</h3>
+          <h3 id="tituloHistItem">🕒 Últimas movimentações deste item (via QR)</h3>
           <div id="listaHistItem"></div>
         </div>
       </div>
@@ -651,32 +719,58 @@
       <div id="abaAcao" class="hidden">
 
         <div class="card">
-          <h3>✂️ Registrar Retirada / Corte</h3>
+          <h3 id="tituloCardSaida">✂️ Registrar Retirada / Corte</h3>
           <div class="sub" id="acaoResumoItem" style="margin-bottom:8px;"></div>
 
-          <label>Atalhos de quantidade</label>
-          <div class="chips">
-            <button type="button" class="chip" onclick="atalhoQtd('palete')">1 palete inteiro</button>
-            <button type="button" class="chip" onclick="atalhoQtd('meio')">½ palete</button>
-            <button type="button" class="chip" onclick="atalhoQtd('tudo')">Retirar tudo</button>
+          <div id="blocoWireo" class="wireo-box hidden">
+            <div style="font-size:12px;font-weight:800;color:#0f766e;">🌀 Calculadora de Corte (Wire-o)</div>
+            <div class="row">
+              <div>
+                <label style="color:#115e59;">Qtd. de unidades cortadas *</label>
+                <input id="inpWireoPecas" type="number" inputmode="numeric" min="1" step="1" placeholder="Ex: 250" oninput="atualizarCalculoWireo()">
+              </div>
+              <div>
+                <label style="color:#115e59;">Anéis por unidade *</label>
+                <input id="inpWireoAneis" type="number" inputmode="numeric" min="1" step="1" placeholder="Ex: 35" oninput="atualizarCalculoWireo()">
+              </div>
+            </div>
+            <div class="wireo-total" id="wireoTotalPreview">
+              Digite a quantidade e o número de anéis para calcular o total.
+            </div>
+
+            <div class="mode-switch" id="wireoModoSwitch">
+              <button type="button" id="btnWireoModoAneis" onclick="definirModoWireo('aneis')">Baixar em anéis</button>
+              <button type="button" id="btnWireoModoBobina" onclick="definirModoWireo('bobina')">Baixar bobina(s)</button>
+            </div>
+            <div id="wireoNotaModo" class="list-meta" style="margin-top:6px;color:#0f766e;"></div>
           </div>
 
-          <div class="row">
-            <div>
-              <label>Resmas retiradas *</label>
+          <div id="blocoAtalhos">
+            <label id="lblAtalhos">Atalhos de quantidade</label>
+            <div class="chips" id="chipsAtalhos"></div>
+          </div>
+
+          <div class="row" id="rowQuantidades">
+            <div id="colQtdPrincipal">
+              <label id="lblQtdPrincipal">Resmas retiradas *</label>
               <input id="inpResmas" type="number" inputmode="numeric" min="1" step="1" placeholder="Ex: 10">
             </div>
-            <div>
-              <label>Paletes inteiros</label>
+            <div id="colQtdPaletes">
+              <label id="lblQtdPaletes">Paletes inteiros</label>
               <input id="inpPaletes" type="number" inputmode="numeric" min="0" step="1" value="0">
             </div>
           </div>
 
-          <label>OP / Destino do corte *</label>
+          <div id="blocoAtalhosDestino" class="hidden">
+            <label>Atalhos rápidos de uso / destino</label>
+            <div class="chips" id="chipsDestinos"></div>
+          </div>
+
+          <label id="lblDestino">OP / Destino do corte *</label>
           <input id="inpDestino" list="dlDestinos" placeholder="Ex: OP 1234 - Guilhotina">
           <datalist id="dlDestinos"></datalist>
 
-          <label>Observação do corte (opcional)</label>
+          <label id="lblObs">Observação (opcional)</label>
           <input id="inpObs" placeholder="Ex: Corte 31,5 x 25,5 cm / Braille PNLD">
 
           <div id="msgSaida"></div>
@@ -687,7 +781,7 @@
         </div>
 
         <div class="card">
-          <h3>📍 Atualizar Localização do Palete</h3>
+          <h3 id="tituloCardLocal">📍 Atualizar Localização</h3>
           <div class="sub" style="margin-bottom:6px;">
             Atual: <b id="lblLocalAtualAcao">Não informada</b>
           </div>
@@ -713,15 +807,15 @@
             </button>
           </div>
 
-          <label>Locais especiais</label>
+          <label>Armários, mini porta-paletes e locais especiais</label>
           <div class="chips" id="chipsLocaisEspeciais"></div>
 
           <label>Local que será salvo *</label>
-          <input id="inpNovoLocal" placeholder="Ex: Rua B - Pos 3 - Térreo">
+          <input id="inpNovoLocal" placeholder="Ex: Rua B - Pos 3 - Térreo ou Armário Escritório">
 
           <label class="check-row">
             <input type="checkbox" id="chkAddLocal">
-            Adicionar ao local atual (separa com ;) — use se houver paletes em 2 lugares
+            Adicionar ao local atual (separa com ;) — use se o item estiver em 2 lugares
           </label>
 
           <div id="msgLocal"></div>
@@ -756,27 +850,27 @@
 
       <div class="step">
         <div class="step-num">2</div>
-        <div><b>Aba 1 (Consulta):</b> mostra o saldo atualizado em tempo real, onde o palete está guardado e as últimas retiradas. Funciona a qualquer hora do dia.</div>
+        <div><b>Tela personalizada:</b> ao ler o QR, o app reconhece se o item é <b>Papel, Wire-o, Livro, Espiral, Caixa ou Material de Escritório</b> e ajusta automaticamente as unidades, atalhos e campos.</div>
       </div>
 
       <div class="step">
         <div class="step-num">3</div>
-        <div><b>Aba 2 (Corte / Local):</b> preencha quantas resmas/paletes retirou e a OP/destino (ou escolha a nova rua se moveu o palete) e toque em enviar.</div>
+        <div><b>Aba 1 (Consulta):</b> mostra o saldo atualizado em tempo real, localização (ruas, mini porta-palete ou armário) e últimas retiradas.</div>
       </div>
 
       <div class="step">
         <div class="step-num">4</div>
-        <div><b>Barra de progresso (até 1 min):</b> a planilha confirma o pedido automaticamente a cada minuto. <b>Você não precisa ficar esperando!</b> Pode já apontar a câmera para o próximo palete que o pedido anterior termina sozinho.</div>
+        <div><b>Aba 2 (Saída / Local):</b> informe a quantidade retirada e <b>para que foi utilizado</b> (OP, livreto, Festa do Livro da USP, escritório, expedição...) ou atualize a localização. No <b>Wire-o</b>, use a calculadora de <i>unidades cortadas × anéis</i>.</div>
       </div>
 
       <div class="step">
         <div class="step-num">5</div>
-        <div><b>Digitou errado?</b> Na parte de baixo da Aba 2 aparece o botão <b>↩️ Cancelar saída</b> durante 15 horas — ele estorna o saldo automaticamente.</div>
+        <div><b>Barra de progresso (até 1 min):</b> a planilha confirma o pedido automaticamente a cada minuto. <b>Você não precisa esperar</b> para escanear o próximo item.</div>
       </div>
 
       <div class="step">
         <div class="step-num">6</div>
-        <div><b>Esqueceu o PIN?</b> Na tela de entrada clique em <i>"Esqueci meu PIN"</i>, informe seu nome e um novo PIN. A gestão aprova na planilha em segundos.</div>
+        <div><b>Digitou errado?</b> Na parte de baixo da Aba 2 aparece o botão <b>↩️ Cancelar saída</b> durante 15 horas — ele estorna o saldo automaticamente.</div>
       </div>
 
       <button class="btn btn-pri" onclick="fecharModal('modalTutorial')">Entendi!</button>
@@ -812,11 +906,14 @@
     const POSICOES = 8;
     const ANDARES = ['Térreo', '1º Andar', '2º Andar', '3º Andar'];
     const LOCAIS_ESPECIAIS = [
+      'Mini Porta-Palete',
+      'Armário Escritório',
+      'Produção',
       'Frente à Doca',
-      'Frente ao Shrink',
-      'Área de Expedição',
-      'Mezanino'
-    ];
+      'Frente a Guilhotina',
+      'Área de Expedição (Galpão)',
+      'Armário Copa',
+      ];
 
     const STORAGE_PIN_KEY = 'fb_qr_pin_sessao_v1';
 
@@ -825,6 +922,8 @@
       pin: '',
       operador: null,
       item: null,
+      perfil: null,
+      modoWireo: 'bobina',
       historicoItem: [],
       meusPedidos: [],
       destinosRecentes: [],
@@ -846,6 +945,369 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function normTxt(s) {
+      return String(s || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function fmtNum(n) {
+      const v = Number(n);
+      if (!isFinite(v)) return '0';
+      return v.toLocaleString('pt-BR');
+    }
+
+    function extrairAneisBobina(nome) {
+      const m = String(nome || '').match(/(\d[\d.]*)\s*an[eé]is/i);
+      if (!m) return 0;
+      const limpo = m[1].replace(/\./g, '');
+      const n = parseInt(limpo, 10);
+      return isFinite(n) && n > 0 ? n : 0;
+    }
+
+    function detectarTipoBasico(nome, fab, gramatura, dimensao, fsc) {
+      const p = normTxt(nome);
+      const f = normTxt(fab);
+      const d = normTxt(dimensao);
+      const fc = normTxt(fsc);
+      const gram = Number(gramatura) || 0;
+
+      // 1. Wire-o antes de Espiral (ex: "Espiral Wire-o 5/16...")
+      if (/wire[\s\-]?o/.test(p) || /wire[\s\-]?o/.test(f)) {
+        return 'wireo';
+      }
+      // 2. Espiral / Canaleta
+      if (/\bespiral\b|\bespirais\b|\bcanaleta\b/.test(p) || /\bespiral\b|\bcanaleta\b/.test(f)) {
+        return 'espiral';
+      }
+      // 3. Escritório / Limpeza / Jogos / Brindes
+      if (f === 'escritorio' || /\bfita\b|\bdurex\b|\bclips?\b|\bgrampo\b|\bcaneta\b|\blapis\b|\bcola\b|\bestilete\b|\btesoura\b|\bmarcador\b|\btoner\b|\bcartucho\b|\betiqueta\b|\bpost[\s\-]?it\b|\bborracha\b|\bpasta\b|\benvelope\b/.test(p)) {
+        return 'escritorio';
+      }
+      if (f === 'limpeza' || /\bdetergente\b|\bdesinfetante\b|\balcool\b|\bsabao\b|\bpapel toalha\b|\bpapel higienico\b|\bbucha\b|\besponja\b|\bpano\b/.test(p)) {
+        return 'limpeza';
+      }
+      if (f === 'brinde' || f === 'jogos' || f === 'jogos / brinde' || /\bbrinde\b|\bjogo\b|\bjogos\b|\bcaderno\b|\bchaveiro\b|\bcopo\b|\bsqueeze\b|\bcaneca\b/.test(p)) {
+        return 'brinde';
+      }
+      // 4. Caixa / Embalagem
+      if (f === 'caixa' || f === 'embalagem' || /\bcaixa\b|\bembalagem\b|\bplastic[oa]\b|\bstretch\b|\bshrink\b|\bbolha\b|\bsaco\b/.test(p)) {
+        return 'caixa';
+      }
+      // 5. Livro
+      if (
+        f === 'livro' ||
+        /\blivro\b|\bapostila\b|\brevista\b|\bgibi\b|\balmanaque\b/.test(p) ||
+        /\(\s*\d+\s*a?\s*ed\.?\s*\)/i.test(p) ||
+        (gram === 0 && (d === 'unidade' || d === '') && fc.length > 0)
+      ) {
+        return 'livro';
+      }
+      // 6. Papel (tem gramatura > 0)
+      if (gram > 0) {
+        return 'papel';
+      }
+      // 7. Genérico (outros materiais sem gramatura)
+      return 'outros';
+    }
+
+    function montarPerfilItem(it) {
+      const tipo = detectarTipoBasico(it.papel, it.fabricante, it.gramatura, it.dimensao, it.fsc);
+      const aneisBobina = tipo === 'wireo' ? extrairAneisBobina(it.papel) : 0;
+      const saldoNum = Number(it.disponivel_resmas) || 0;
+      const paletesNum = Number(it.disponivel_paletes) || 0;
+
+      if (tipo === 'papel') {
+        return {
+          tipo: 'papel',
+          badge: '📄 Papel',
+          pillClass: 'b-pri',
+          subtitulo: [it.fabricante, (Number(it.gramatura) > 0 ? it.gramatura + ' g/m²' : ''), it.dimensao].filter(Boolean).join(' · '),
+          tabAcao: '✂️ 2. Corte / Local',
+          btnIrAcao: '✂️ Registrar Corte ou Trocar Local →',
+          tituloHist: '🕒 Últimas movimentações deste papel (via QR)',
+          tituloCardSaida: '✂️ Registrar Retirada / Corte',
+          tituloCardLocal: '📍 Atualizar Localização do Palete',
+          kpi1Label: 'Resmas Disponíveis',
+          kpi2Label: 'Paletes Disponíveis',
+          mostrarKpi2: true,
+          unidSing: 'resma',
+          unidPlur: 'resmas',
+          lblQtdPrincipal: 'Resmas retiradas *',
+          phQtdPrincipal: 'Ex: 10',
+          mostrarPaletes: true,
+          lblDestino: 'OP / Destino do corte *',
+          phDestino: 'Ex: OP 1234 - Guilhotina',
+          lblObs: 'Observação do corte (opcional)',
+          phObs: 'Ex: Corte 31,5 x 25,5 cm / Braille PNLD',
+          btnEnviar: '✅ Enviar Retirada para Planilha',
+          atalhosQtd: [
+            { txt: '1 palete inteiro', acao: 'palete' },
+            { txt: '½ palete', acao: 'meio' },
+            { txt: 'Retirar tudo', acao: 'tudo' }
+          ],
+          atalhosDestino: [],
+          meta: [
+            { lbl: 'FSC', val: it.fsc || '—' },
+            { lbl: 'Regime', val: it.regime || '—' },
+            { lbl: 'Ref. Palete', val: it.resmas_por_palete > 0 ? it.resmas_por_palete + ' resmas (' + it.folhas_por_resma + ' fls)' : it.folhas_por_resma + ' fls/resma' },
+            { lbl: 'Sincronizado em', val: formatarDataHora(it.atualizado_em) }
+          ],
+          aneisBobina: 0
+        };
+      }
+
+      if (tipo === 'wireo') {
+        const estoqueEmAneis = saldoNum >= 500;
+        return {
+          tipo: 'wireo',
+          badge: '🌀 Wire-o',
+          pillClass: 'b-teal',
+          subtitulo: [it.fabricante !== 'Wire-o' ? it.fabricante : '', it.dimensao && normTxt(it.dimensao) !== 'unidade' ? it.dimensao : ''].filter(Boolean).join(' · ') || 'Acabamento Wire-o',
+          tabAcao: '🌀 2. Corte / Local',
+          btnIrAcao: '🌀 Registrar Corte de Wire-o / Local →',
+          tituloHist: '🕒 Últimos cortes e usos deste Wire-o (via QR)',
+          tituloCardSaida: '🌀 Registrar Corte de Wire-o',
+          tituloCardLocal: '📍 Atualizar Localização da Bobina / Caixa',
+          kpi1Label: estoqueEmAneis ? 'Anéis Disponíveis' : 'Bobinas / Unid. Disp.',
+          kpi2Label: aneisBobina > 0 ? 'Anéis por Bobina' : 'Unidade',
+          mostrarKpi2: true,
+          kpi2ValorCustom: aneisBobina > 0 ? fmtNum(aneisBobina) : (it.dimensao || 'Unid.'),
+          kpi2SubCustom: aneisBobina > 0 ? 'Capacidade nominal' : 'Controle atual',
+          unidSing: estoqueEmAneis ? 'anel' : 'bobina',
+          unidPlur: estoqueEmAneis ? 'anéis' : 'bobinas',
+          lblQtdPrincipal: estoqueEmAneis ? 'Total de anéis a descontar *' : 'Bobinas / caixas a baixar *',
+          phQtdPrincipal: estoqueEmAneis ? 'Ex: 8750' : 'Ex: 1',
+          mostrarPaletes: false,
+          lblDestino: 'Para qual trabalho / livro / OP? *',
+          phDestino: 'Ex: Livreto - OP 1234',
+          lblObs: 'Observação adicional (opcional)',
+          phObs: 'Ex: Máquina perfuradora / sobra de anéis',
+          btnEnviar: '✅ Registrar Corte de Wire-o',
+          atalhosQtd: estoqueEmAneis ? [
+            { txt: '500 anéis', val: 500 },
+            { txt: '1.000 anéis', val: 1000 },
+            { txt: 'Retirar tudo', acao: 'tudo' }
+          ] : [
+            { txt: '1 bobina', val: 1 },
+            { txt: 'Retirar tudo', acao: 'tudo' }
+          ],
+          atalhosDestino: ['Livreto', 'Apostila', 'Caderno', 'Livro Braille', 'Agenda'],
+          meta: [
+            { lbl: 'Categoria', val: 'Wire-o / Acabamento' },
+            { lbl: 'Controle atual', val: estoqueEmAneis ? 'Por anéis' : 'Por bobina / unidade' },
+            { lbl: 'Ref. Bobina', val: aneisBobina > 0 ? fmtNum(aneisBobina) + ' anéis' : 'Não informada' },
+            { lbl: 'Sincronizado em', val: formatarDataHora(it.atualizado_em) }
+          ],
+          aneisBobina: aneisBobina,
+          estoqueEmAneisSugerido: estoqueEmAneis
+        };
+      }
+
+      if (tipo === 'livro') {
+        const fscCurto = it.fsc ? (normTxt(it.fsc).includes('sem') ? 'Não certificado' : it.fsc) : 'Não informado';
+        return {
+          tipo: 'livro',
+          badge: '📚 Livro',
+          pillClass: 'b-purple',
+          subtitulo: [it.fabricante && normTxt(it.fabricante) !== 'livro' ? it.fabricante : '', it.dimensao && normTxt(it.dimensao) !== 'unidade' ? it.dimensao : ''].filter(Boolean).join(' · ') || 'Estoque de Livros',
+          tabAcao: '📤 2. Saída / Local',
+          btnIrAcao: '📚 Registrar Saída de Livros / Local →',
+          tituloHist: '🕒 Últimas retiradas deste livro (via QR)',
+          tituloCardSaida: '📚 Registrar Retirada de Livros',
+          tituloCardLocal: '📍 Atualizar Localização (Palete / Armário)',
+          kpi1Label: 'Livros Disponíveis',
+          kpi2Label: paletesNum > 0 ? 'Paletes / Caixas' : 'Certificação',
+          mostrarKpi2: true,
+          kpi2ValorCustom: paletesNum > 0 ? null : (normTxt(it.fsc).includes('fsc') ? 'FSC' : 'Não Cert.'),
+          kpi2SubCustom: paletesNum > 0 ? null : fscCurto,
+          unidSing: 'livro',
+          unidPlur: 'livros',
+          lblQtdPrincipal: 'Livros retirados *',
+          phQtdPrincipal: 'Ex: 50',
+          mostrarPaletes: paletesNum > 0,
+          lblQtdPaletes: 'Paletes / caixas inteiras',
+          lblDestino: 'Para onde / Motivo da retirada *',
+          phDestino: 'Ex: Festa do Livro da USP',
+          lblObs: 'Observação (opcional)',
+          phObs: 'Ex: Levados para feira / caixa lacrada',
+          btnEnviar: '✅ Registrar Saída de Livros',
+          atalhosQtd: [
+            { txt: '10 livros', val: 10 },
+            { txt: '25 livros', val: 25 },
+            { txt: '50 livros', val: 50 },
+            { txt: 'Retirar tudo', acao: 'tudo' }
+          ],
+          atalhosDestino: ['Festa do Livro da USP', 'Venda', 'Expedição', 'Doação / Amostra', 'Evento'],
+          meta: [
+            { lbl: 'Categoria', val: 'Livro' },
+            { lbl: 'Certificação FSC', val: fscCurto },
+            { lbl: 'Editora / Origem', val: it.fabricante || '—' },
+            { lbl: 'Sincronizado em', val: formatarDataHora(it.atualizado_em) }
+          ],
+          aneisBobina: 0
+        };
+      }
+
+      if (tipo === 'espiral') {
+        return {
+          tipo: 'espiral',
+          badge: '🔁 Espiral / Acab.',
+          pillClass: 'b-teal',
+          subtitulo: [it.fabricante && normTxt(it.fabricante) !== 'espiral' ? it.fabricante : '', it.dimensao && normTxt(it.dimensao) !== 'unidade' ? it.dimensao : ''].filter(Boolean).join(' · ') || 'Espiral / Canaleta',
+          tabAcao: '📤 2. Saída / Local',
+          btnIrAcao: '🔁 Registrar Saída / Trocar Local →',
+          tituloHist: '🕒 Últimas retiradas deste item (via QR)',
+          tituloCardSaida: '🔁 Registrar Retirada (Espiral / Canaleta)',
+          tituloCardLocal: '📍 Atualizar Localização (Caixa / Armário)',
+          kpi1Label: 'Unidades Disponíveis',
+          kpi2Label: 'Paletes / Caixas',
+          mostrarKpi2: paletesNum > 0,
+          unidSing: 'unidade',
+          unidPlur: 'unidades',
+          lblQtdPrincipal: 'Quantidade retirada *',
+          phQtdPrincipal: 'Ex: 100',
+          mostrarPaletes: paletesNum > 0,
+          lblQtdPaletes: 'Caixas / pacotes fechados',
+          lblDestino: 'Para qual trabalho / OP? *',
+          phDestino: 'Ex: Apostila Braille - OP 1234',
+          lblObs: 'Observação (opcional)',
+          phObs: 'Ex: Espiral preto / encadernação',
+          btnEnviar: '✅ Registrar Saída',
+          atalhosQtd: [
+            { txt: '10 un.', val: 10 },
+            { txt: '50 un.', val: 50 },
+            { txt: '100 un.', val: 100 },
+            { txt: 'Retirar tudo', acao: 'tudo' }
+          ],
+          atalhosDestino: ['Apostila', 'Livreto', 'Caderno', 'Encadernação', 'Produção'],
+          meta: [
+            { lbl: 'Categoria', val: 'Espiral / Canaleta' },
+            { lbl: 'Fornecedor', val: it.fabricante || '—' },
+            { lbl: 'Dimensão / Tipo', val: it.dimensao || 'Unidade' },
+            { lbl: 'Sincronizado em', val: formatarDataHora(it.atualizado_em) }
+          ],
+          aneisBobina: 0
+        };
+      }
+
+      if (tipo === 'caixa') {
+        return {
+          tipo: 'caixa',
+          badge: '📦 Caixa / Embalagem',
+          pillClass: 'b-orange',
+          subtitulo: [it.fabricante && normTxt(it.fabricante) !== 'caixa' ? it.fabricante : '', it.dimensao && normTxt(it.dimensao) !== 'unidade' ? it.dimensao : ''].filter(Boolean).join(' · ') || 'Caixas e Embalagens',
+          tabAcao: '📤 2. Saída / Local',
+          btnIrAcao: '📦 Registrar Saída de Caixas / Local →',
+          tituloHist: '🕒 Últimas retiradas destas caixas (via QR)',
+          tituloCardSaida: '📦 Registrar Retirada de Caixas / Embalagem',
+          tituloCardLocal: '📍 Atualizar Localização (Palete / Mini Porta-Palete)',
+          kpi1Label: 'Unidades Disponíveis',
+          kpi2Label: 'Paletes / Fardos',
+          mostrarKpi2: paletesNum > 0,
+          unidSing: 'caixa',
+          unidPlur: 'caixas',
+          lblQtdPrincipal: 'Quantidade retirada *',
+          phQtdPrincipal: 'Ex: 15',
+          mostrarPaletes: paletesNum > 0,
+          lblQtdPaletes: 'Paletes / fardos inteiros',
+          lblDestino: 'Para que foi utilizada? *',
+          phDestino: 'Ex: Expedição / Envio de livros',
+          lblObs: 'Observação (opcional)',
+          phObs: 'Ex: Pedido cliente / evento',
+          btnEnviar: '✅ Registrar Saída',
+          atalhosQtd: [
+            { txt: '5 caixas', val: 5 },
+            { txt: '10 caixas', val: 10 },
+            { txt: '25 caixas', val: 25 },
+            { txt: 'Retirar tudo', acao: 'tudo' }
+          ],
+          atalhosDestino: ['Expedição', 'Embalagem Livros', 'Correios / Envio', 'Evento / Feira'],
+          meta: [
+            { lbl: 'Categoria', val: 'Caixa / Embalagem' },
+            { lbl: 'Fornecedor', val: it.fabricante || '—' },
+            { lbl: 'Dimensão', val: it.dimensao || 'Unidade' },
+            { lbl: 'Sincronizado em', val: formatarDataHora(it.atualizado_em) }
+          ],
+          aneisBobina: 0
+        };
+      }
+
+      const mapaBadge = {
+        escritorio: { badge: '🖊️ Escritório', pill: 'b-gray', cat: 'Material de Escritório', dests: ['Escritório', 'Produção', 'Expedição', 'Recepção'] },
+        limpeza: { badge: '🧹 Limpeza', pill: 'b-gray', cat: 'Material de Limpeza', dests: ['Banheiros', 'Copa', 'Produção', 'Escritório'] },
+        brinde: { badge: '🎁 Brinde / Jogo', pill: 'b-orange', cat: 'Jogos / Brindes', dests: ['Evento / Feira', 'Festa do Livro da USP', 'Cliente', 'Expedição'] },
+        outros: { badge: '📦 Material', pill: 'b-gray', cat: 'Material Geral', dests: ['Produção', 'Escritório', 'Expedição', 'Evento'] }
+      };
+      const cfgT = mapaBadge[tipo] || mapaBadge.outros;
+
+      return {
+        tipo: tipo,
+        badge: cfgT.badge,
+        pillClass: cfgT.pill,
+        subtitulo: [it.fabricante || '', it.dimensao && normTxt(it.dimensao) !== 'unidade' ? it.dimensao : ''].filter(Boolean).join(' · ') || cfgT.cat,
+        tabAcao: '📤 2. Saída / Local',
+        btnIrAcao: '📤 Registrar Retirada ou Trocar Local →',
+        tituloHist: '🕒 Últimas retiradas deste material (via QR)',
+        tituloCardSaida: cfgT.badge + ' — Registrar Retirada',
+        tituloCardLocal: '📍 Atualizar Localização (Armário / Galpão)',
+        kpi1Label: 'Unidades Disponíveis',
+        kpi2Label: 'Paletes / Caixas',
+        mostrarKpi2: paletesNum > 0,
+        unidSing: 'unidade',
+        unidPlur: 'unidades',
+        lblQtdPrincipal: 'Quantidade retirada *',
+        phQtdPrincipal: 'Ex: 2',
+        mostrarPaletes: paletesNum > 0,
+        lblQtdPaletes: 'Paletes / caixas inteiras',
+        lblDestino: 'Para que foi utilizado? / Setor *',
+        phDestino: 'Ex: Escritório / Expedição',
+        lblObs: 'Observação (opcional)',
+        phObs: 'Ex: Quem retirou ou detalhe do uso',
+        btnEnviar: '✅ Registrar Retirada',
+        atalhosQtd: [
+          { txt: '1 un.', val: 1 },
+          { txt: '2 un.', val: 2 },
+          { txt: '5 un.', val: 5 },
+          { txt: 'Retirar tudo', acao: 'tudo' }
+        ],
+        atalhosDestino: cfgT.dests,
+        meta: [
+          { lbl: 'Categoria', val: cfgT.cat },
+          { lbl: 'Marca / Grupo', val: it.fabricante || '—' },
+          { lbl: 'Unidade', val: it.dimensao || 'Unidade' },
+          { lbl: 'Sincronizado em', val: formatarDataHora(it.atualizado_em) }
+        ],
+        aneisBobina: 0
+      };
+    }
+
+    function rotuloUnidadePedido(p) {
+      const obs = String(p.observacao || '');
+      const dest = String(p.destino || '');
+      const tipoP = detectarTipoBasico(p.papel, '', 0, p.dimensao, '');
+
+      if (tipoP === 'wireo' || /wire[\s\-]?o|an[eé]is/i.test(obs + ' ' + p.papel)) {
+        if (Number(p.resmas) >= 500) {
+          return Number(p.resmas) === 1 ? 'anel' : 'anéis';
+        }
+        return Number(p.resmas) === 1 ? 'bobina/un.' : 'bobinas/un.';
+      }
+      if (tipoP === 'livro' || /retirados \d+ livro|festa do livro/i.test(obs + ' ' + dest)) {
+        return Number(p.resmas) === 1 ? 'livro' : 'livros';
+      }
+      if (tipoP === 'caixa') {
+        return Number(p.resmas) === 1 ? 'caixa' : 'caixas';
+      }
+      if (tipoP === 'espiral' || tipoP === 'escritorio' || tipoP === 'limpeza' || tipoP === 'brinde' || normTxt(p.dimensao) === 'unidade') {
+        return 'un.';
+      }
+      return Number(p.resmas) === 1 ? 'resma' : 'resmas';
     }
 
     function gerarUUID() {
@@ -942,7 +1404,7 @@
       $('selAndar').innerHTML = ANDARES.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join('');
 
       $('chipsLocaisEspeciais').innerHTML = LOCAIS_ESPECIAIS.map(function (loc) {
-        return '<button type="button" class="chip" onclick="escolherLocalEspecial(\'' + esc(loc) + '\')">' + esc(loc) + '</button>';
+        return '<button type="button" class="chip" data-loc="' + esc(loc) + '" onclick="escolherLocalEspecial(this.dataset.loc)">' + esc(loc) + '</button>';
       }).join('');
     }
 
@@ -1123,8 +1585,13 @@
 
         atualizarRelogioSync(res.agora_servidor, res.sync);
 
+        const mudouItem = !estado.item || estado.item.qr_token !== res.item.qr_token;
         estado.operador = res.operador;
         estado.item = res.item;
+        estado.perfil = montarPerfilItem(res.item);
+        if (mudouItem && estado.perfil.tipo === 'wireo') {
+          estado.modoWireo = estado.perfil.estoqueEmAneisSugerido ? 'aneis' : 'bobina';
+        }
         estado.historicoItem = res.historico_item || [];
         estado.meusPedidos = res.meus_pedidos || [];
         estado.destinosRecentes = res.destinos_recentes || [];
@@ -1153,17 +1620,76 @@
       }
     }
 
+    function definirModoWireo(modo) {
+      estado.modoWireo = modo === 'aneis' ? 'aneis' : 'bobina';
+      aplicarEstadoVisualWireo();
+      atualizarCalculoWireo();
+    }
+
+    function aplicarEstadoVisualWireo() {
+      const pf = estado.perfil;
+      const it = estado.item;
+      if (!pf || pf.tipo !== 'wireo' || !it) return;
+
+      const emAneis = estado.modoWireo === 'aneis';
+      $('btnWireoModoAneis').classList.toggle('active', emAneis);
+      $('btnWireoModoBobina').classList.toggle('active', !emAneis);
+
+      if (emAneis) {
+        $('lblQtdPrincipal').textContent = 'Total de anéis a descontar *';
+        $('inpResmas').placeholder = 'Preenchido pela calculadora acima';
+        $('wireoNotaModo').textContent =
+          Number(it.disponivel_resmas) < 500
+            ? '⚠️ Atenção: o saldo atual na planilha é ' + fmtNum(it.disponivel_resmas) + '. Se você ainda controla por bobina fechada, use "Baixar bobina(s)" — ou altere o saldo na planilha para ' + (pf.aneisBobina > 0 ? fmtNum(pf.aneisBobina) : 'o total de anéis') + '.'
+            : 'O total calculado acima será descontado direto do saldo de anéis.';
+      } else {
+        $('lblQtdPrincipal').textContent = 'Bobinas / caixas a baixar do estoque *';
+        $('inpResmas').placeholder = 'Ex: 1';
+        if (!$('inpResmas').value && Number(it.disponivel_resmas) >= 1) {
+          $('inpResmas').value = '1';
+        }
+        $('wireoNotaModo').textContent =
+          'Registra os detalhes do corte (unidades × anéis) no histórico e baixa a quantidade de bobina/caixa informada abaixo.';
+      }
+    }
+
+    function atualizarCalculoWireo() {
+      const pecas = Number($('inpWireoPecas').value) || 0;
+      const aneis = Number($('inpWireoAneis').value) || 0;
+      const total = pecas * aneis;
+
+      if (pecas > 0 && aneis > 0) {
+        $('wireoTotalPreview').textContent =
+          '📐 Total calculado: ' + fmtNum(total) + ' anéis (' + fmtNum(pecas) + ' unid. × ' + fmtNum(aneis) + ' anéis)';
+        if (estado.modoWireo === 'aneis') {
+          $('inpResmas').value = String(total);
+        }
+      } else {
+        $('wireoTotalPreview').textContent =
+          'Digite a quantidade e o número de anéis para calcular o total.';
+      }
+    }
+
     function renderizarTela() {
       const op = estado.operador;
       const it = estado.item;
-      if (!op || !it) return;
+      const pf = estado.perfil;
+      if (!op || !it || !pf) return;
 
       $('lblOperador').textContent = op.nome;
       $('lblPapel').textContent = op.papel === 'gestao' ? 'Gestão' : 'Operador';
       $('lblPapel').className = 'badge ' + (op.papel === 'gestao' ? 'b-ok' : 'b-pri');
 
+      $('itemTipoPill').textContent = pf.badge;
+      $('itemTipoPill').className = 'tipo-pill ' + pf.pillClass;
       $('itemPapel').textContent = it.papel;
-      $('itemSub').textContent = it.fabricante + ' · ' + it.gramatura + ' g/m² · ' + it.dimensao;
+      $('itemSub').textContent = pf.subtitulo || '—';
+
+      $('tabBtnAcao').textContent = pf.tabAcao;
+      $('btnIrAcao').textContent = pf.btnIrAcao;
+      $('tituloHistItem').textContent = pf.tituloHist;
+      $('tituloCardSaida').textContent = pf.tituloCardSaida;
+      $('tituloCardLocal').textContent = pf.tituloCardLocal;
 
       const st = (it.status_estoque || '').trim();
       const stLower = st.toLowerCase();
@@ -1173,22 +1699,35 @@
         stLower.includes('baixo') ? 'b-warn' : 'b-ok'
       );
 
-      $('kpiResmas').textContent = it.disponivel_resmas;
-      $('kpiPaletes').textContent = it.disponivel_paletes;
+      $('kpiGrid').classList.toggle('single', !pf.mostrarKpi2);
+      $('kpi2Box').classList.toggle('hidden', !pf.mostrarKpi2);
 
+      $('kpi1Label').textContent = pf.kpi1Label;
+      $('kpiResmas').textContent = fmtNum(it.disponivel_resmas);
       $('kpiResmasSub').textContent = it.pendente_resmas > 0
-        ? 'Planilha: ' + it.saldo_resmas + ' (-' + it.pendente_resmas + ' em fila)'
+        ? 'Planilha: ' + fmtNum(it.saldo_resmas) + ' (-' + fmtNum(it.pendente_resmas) + ' em fila)'
         : 'Saldo confirmado na planilha';
 
-      $('kpiPaletesSub').textContent = it.pendente_paletes > 0
-        ? 'Planilha: ' + it.saldo_paletes + ' (-' + it.pendente_paletes + ' em fila)'
-        : 'Saldo confirmado na planilha';
+      if (pf.mostrarKpi2) {
+        $('kpi2Label').textContent = pf.kpi2Label;
+        if (pf.kpi2ValorCustom !== undefined && pf.kpi2ValorCustom !== null) {
+          $('kpiPaletes').textContent = pf.kpi2ValorCustom;
+          $('kpiPaletesSub').textContent = pf.kpi2SubCustom || '';
+        } else {
+          $('kpiPaletes').textContent = fmtNum(it.disponivel_paletes);
+          $('kpiPaletesSub').textContent = it.pendente_paletes > 0
+            ? 'Planilha: ' + fmtNum(it.saldo_paletes) + ' (-' + fmtNum(it.pendente_paletes) + ' em fila)'
+            : 'Saldo confirmado na planilha';
+        }
+      }
 
       if (it.pendente_resmas > 0 || it.pendente_paletes > 0) {
         $('alertaPendenteItem').classList.remove('hidden');
         $('alertaPendenteItem').textContent =
-          '⏳ Há retirada em andamento neste papel: ' + it.pendente_resmas + ' resma(s) / ' +
-          it.pendente_paletes + ' palete(s) aguardando confirmação da planilha.';
+          '⏳ Há retirada em andamento neste item: ' + fmtNum(it.pendente_resmas) + ' ' +
+          (Number(it.pendente_resmas) === 1 ? pf.unidSing : pf.unidPlur) +
+          (it.pendente_paletes > 0 ? ' / ' + fmtNum(it.pendente_paletes) + ' palete(s)' : '') +
+          ' aguardando confirmação da planilha.';
       } else {
         $('alertaPendenteItem').classList.add('hidden');
       }
@@ -1197,16 +1736,56 @@
       $('itemLocal').textContent = loc;
       $('lblLocalAtualAcao').textContent = loc;
 
-      $('itemFsc').textContent = it.fsc || '—';
-      $('itemRegime').textContent = it.regime || '—';
-      $('itemRefPal').textContent = it.resmas_por_palete > 0
-        ? it.resmas_por_palete + ' resmas (' + it.folhas_por_resma + ' fls)'
-        : it.folhas_por_resma + ' fls/resma';
-      $('itemAtualizado').textContent = formatarDataHora(it.atualizado_em);
+      pf.meta.forEach(function (m, idx) {
+        $('meta' + (idx + 1) + 'Lbl').textContent = m.lbl;
+        $('meta' + (idx + 1) + 'Val').textContent = m.val;
+      });
 
       $('acaoResumoItem').textContent =
-        it.papel + ' (' + it.dimensao + ') · Disponível: ' +
-        it.disponivel_resmas + ' resmas / ' + it.disponivel_paletes + ' palete(s)';
+        it.papel + ' · Disponível: ' + fmtNum(it.disponivel_resmas) + ' ' +
+        (Number(it.disponivel_resmas) === 1 ? pf.unidSing : pf.unidPlur) +
+        (pf.mostrarPaletes && Number(it.disponivel_paletes) > 0 ? ' / ' + fmtNum(it.disponivel_paletes) + ' palete(s)' : '');
+
+      const ehWireo = pf.tipo === 'wireo';
+      $('blocoWireo').classList.toggle('hidden', !ehWireo);
+      if (ehWireo) {
+        aplicarEstadoVisualWireo();
+        atualizarCalculoWireo();
+      } else {
+        $('lblQtdPrincipal').textContent = pf.lblQtdPrincipal;
+        $('inpResmas').placeholder = pf.phQtdPrincipal;
+      }
+
+      $('colQtdPaletes').classList.toggle('hidden', !pf.mostrarPaletes);
+      if (pf.lblQtdPaletes) $('lblQtdPaletes').textContent = pf.lblQtdPaletes;
+      if (!pf.mostrarPaletes) $('inpPaletes').value = '0';
+
+      if (pf.atalhosQtd && pf.atalhosQtd.length) {
+        $('blocoAtalhos').classList.remove('hidden');
+        $('chipsAtalhos').innerHTML = pf.atalhosQtd.map(function (at) {
+          if (at.acao) {
+            return '<button type="button" class="chip" onclick="atalhoQtd(\'' + at.acao + '\')">' + esc(at.txt) + '</button>';
+          }
+          return '<button type="button" class="chip" onclick="atalhoValor(' + Number(at.val) + ')">' + esc(at.txt) + '</button>';
+        }).join('');
+      } else {
+        $('blocoAtalhos').classList.add('hidden');
+      }
+
+      if (pf.atalhosDestino && pf.atalhosDestino.length) {
+        $('blocoAtalhosDestino').classList.remove('hidden');
+        $('chipsDestinos').innerHTML = pf.atalhosDestino.map(function (d) {
+          return '<button type="button" class="chip" data-dest="' + esc(d) + '" onclick="usarDestinoAtalho(this.dataset.dest)">' + esc(d) + '</button>';
+        }).join('');
+      } else {
+        $('blocoAtalhosDestino').classList.add('hidden');
+      }
+
+      $('lblDestino').textContent = pf.lblDestino;
+      $('inpDestino').placeholder = pf.phDestino;
+      $('lblObs').textContent = pf.lblObs;
+      $('inpObs').placeholder = pf.phObs;
+      $('btnEnviarSaida').textContent = pf.btnEnviar;
 
       $('dlDestinos').innerHTML = estado.destinosRecentes.map(function (d) {
         return '<option value="' + esc(d) + '"></option>';
@@ -1227,18 +1806,24 @@
       if (p.tipo === 'localizacao') {
         return '📍 ' + (p.adicionar_local ? 'Adicionar local: ' : 'Novo local: ') + esc(p.novo_local || p.destino);
       }
+      const unid = rotuloUnidadePedido(p);
       if (p.tipo === 'cancelamento') {
-        return '↩️ Cancelamento da saída #' + esc(p.saida_planilha_id || '') + ' (' + p.resmas + ' resmas)';
+        return '↩️ Cancelamento da saída #' + esc(p.saida_planilha_id || '') + ' (' + fmtNum(p.resmas) + ' ' + unid + ')';
       }
-      return '✂️ Retirada de ' + p.resmas + ' resma(s)' +
-        (p.paletes > 0 ? ' · ' + p.paletes + ' palete(s)' : '') +
+      const icone = unid.includes('an') || unid.includes('bobina') ? '🌀' :
+        unid.includes('livro') ? '📚' :
+        unid.includes('caixa') ? '📦' :
+        unid === 'resma' || unid === 'resmas' ? '✂️' : '📤';
+
+      return icone + ' Retirada de ' + fmtNum(p.resmas) + ' ' + unid +
+        (p.paletes > 0 ? ' · ' + fmtNum(p.paletes) + ' palete(s)' : '') +
         ' — ' + esc(p.destino);
     }
 
     function renderizarHistoricoItem() {
       const box = $('listaHistItem');
       if (!estado.historicoItem.length) {
-        box.innerHTML = '<div class="sub" style="margin:0;">Nenhuma movimentação registrada via QR para este papel ainda.</div>';
+        box.innerHTML = '<div class="sub" style="margin:0;">Nenhuma movimentação registrada via QR para este item ainda.</div>';
         return;
       }
 
@@ -1269,9 +1854,11 @@
           ? '<div style="margin-top:8px;"><button class="btn btn-err btn-sm" onclick="cancelarSaida(\'' + p.id + '\')">↩️ Cancelar saída (até 15h)</button></div>'
           : '';
 
+        const dimTxt = p.dimensao && normTxt(p.dimensao) !== 'unidade' ? ' <span style="font-weight:normal;color:#64748b;">(' + esc(p.dimensao) + ')</span>' : '';
+
         return '<div class="list-item">' +
           '<div class="list-top">' +
-            '<b>' + esc(p.papel) + ' <span style="font-weight:normal;color:#64748b;">(' + esc(p.dimensao) + ')</span></b>' +
+            '<b>' + esc(p.papel) + dimTxt + '</b>' +
             badgeStatusPedido(p.status) +
           '</div>' +
           '<div>' + resumoPedido(p) + '</div>' +
@@ -1314,7 +1901,7 @@
       if (decorrido <= intervalo) {
         pct = Math.max(5, Math.min(95, Math.round((decorrido / intervalo) * 100)));
         const faltam = Math.max(1, Math.ceil(intervalo - decorrido));
-        detalhe = 'Previsão de confirmação na planilha: ~' + faltam + 's. Você já pode escanear o próximo palete.';
+        detalhe = 'Previsão de confirmação na planilha: ~' + faltam + 's. Você já pode escanear o próximo item.';
       } else if (decorrido <= intervalo * 3) {
         pct = 96;
         detalhe = 'Planilha processando a fila agora... aguarde alguns segundos.';
@@ -1405,30 +1992,73 @@
         $('inpPaletes').value = 0;
       } else if (tipo === 'tudo') {
         $('inpResmas').value = it.disponivel_resmas;
-        $('inpPaletes').value = it.disponivel_paletes;
+        if (estado.perfil && estado.perfil.mostrarPaletes) {
+          $('inpPaletes').value = it.disponivel_paletes;
+        }
       }
       $('inpDestino').focus();
     }
 
-    async function enviarPedidoSaida() {
-      const resmas = Number($('inpResmas').value);
-      const paletes = Number($('inpPaletes').value || 0);
-      const destino = $('inpDestino').value.trim();
-      const obs = $('inpObs').value.trim();
+    function atalhoValor(v) {
+      $('inpResmas').value = String(v);
+      $('inpDestino').focus();
+    }
 
-      if (!Number.isInteger(resmas) || resmas <= 0) {
-        mostrarAviso('msgSaida', 'Informe uma quantidade inteira e positiva de resmas.', 'err');
+    function usarDestinoAtalho(txt) {
+      $('inpDestino').value = txt;
+      $('inpObs').focus();
+    }
+
+    async function enviarPedidoSaida() {
+      const pf = estado.perfil;
+      const it = estado.item;
+      if (!pf || !it) return;
+
+      const qtd = Number($('inpResmas').value);
+      const paletes = pf.mostrarPaletes ? Number($('inpPaletes').value || 0) : 0;
+      const destino = $('inpDestino').value.trim();
+      let obs = $('inpObs').value.trim();
+
+      if (pf.tipo === 'wireo') {
+        const pecas = Number($('inpWireoPecas').value) || 0;
+        const aneis = Number($('inpWireoAneis').value) || 0;
+        if (pecas > 0 && aneis > 0) {
+          const calcTxt = 'Corte Wire-o: ' + fmtNum(pecas) + ' unid. × ' + fmtNum(aneis) + ' anéis (Total: ' + fmtNum(pecas * aneis) + ' anéis)';
+          obs = obs ? calcTxt + ' | ' + obs : calcTxt;
+        }
+      } else if (pf.tipo === 'livro') {
+        const txtLivro = 'Retirados ' + fmtNum(qtd) + (qtd === 1 ? ' livro' : ' livros');
+        obs = obs ? txtLivro + ' | ' + obs : txtLivro;
+      } else if (pf.tipo !== 'papel') {
+        const txtGen = 'Retirada: ' + fmtNum(qtd) + ' ' + (qtd === 1 ? pf.unidSing : pf.unidPlur);
+        obs = obs ? txtGen + ' | ' + obs : txtGen;
+      }
+
+      if (!Number.isInteger(qtd) || qtd <= 0) {
+        mostrarAviso('msgSaida', 'Informe uma quantidade inteira e positiva (' + pf.unidPlur + ').', 'err');
         $('inpResmas').focus();
         return;
       }
-      if (!Number.isInteger(paletes) || paletes < 0) {
+      if (pf.mostrarPaletes && (!Number.isInteger(paletes) || paletes < 0)) {
         mostrarAviso('msgSaida', 'Quantidade de paletes inválida.', 'err');
         $('inpPaletes').focus();
         return;
       }
       if (!destino) {
-        mostrarAviso('msgSaida', 'Informe a OP / Destino do corte.', 'err');
+        mostrarAviso('msgSaida', 'Informe para que foi utilizado / destino.', 'err');
         $('inpDestino').focus();
+        return;
+      }
+      if (qtd > Number(it.disponivel_resmas)) {
+        mostrarAviso(
+          'msgSaida',
+          'Saldo disponível insuficiente (' + fmtNum(it.disponivel_resmas) + ' ' +
+          (Number(it.disponivel_resmas) === 1 ? pf.unidSing : pf.unidPlur) + ').' +
+          (pf.tipo === 'wireo' && estado.modoWireo === 'aneis'
+            ? ' Se o estoque na planilha ainda estiver em bobinas, troque para "Baixar bobina(s)" acima.'
+            : ''),
+          'err'
+        );
         return;
       }
 
@@ -1441,7 +2071,7 @@
         const res = await rpc('criar_pedido_saida', {
           p_qr_token: estado.token,
           p_pin: estado.pin,
-          p_resmas: resmas,
+          p_resmas: qtd,
           p_paletes: paletes,
           p_destino: destino,
           p_observacao: obs,
@@ -1454,8 +2084,13 @@
         $('inpResmas').value = '';
         $('inpPaletes').value = 0;
         $('inpObs').value = '';
+        if (pf.tipo === 'wireo') {
+          $('inpWireoPecas').value = '';
+          $('inpWireoAneis').value = '';
+          atualizarCalculoWireo();
+        }
 
-        mostrarAviso('msgSaida', '✅ Pedido enviado! Acompanhe na barra azul acima — você já pode seguir para outro palete.', 'ok');
+        mostrarAviso('msgSaida', '✅ Pedido enviado! Acompanhe na barra azul acima — você já pode seguir para outro item.', 'ok');
         await carregarItem(true, false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (e) {
@@ -1479,7 +2114,7 @@
       const adicionar = $('chkAddLocal').checked;
 
       if (!novoLocal) {
-        mostrarAviso('msgLocal', 'Escolha ou digite a nova localização do palete.', 'err');
+        mostrarAviso('msgLocal', 'Escolha ou digite a nova localização.', 'err');
         return;
       }
 
@@ -1514,7 +2149,8 @@
     }
 
     async function cancelarSaida(pedidoOrigemId) {
-      if (!confirm('Cancelar esta saída e devolver as resmas ao estoque da planilha?')) return;
+      const unid = estado.perfil ? estado.perfil.unidPlur : 'unidades';
+      if (!confirm('Cancelar esta saída e devolver a quantidade (' + unid + ') ao estoque da planilha?')) return;
 
       mostrarAviso('msgGlobal', 'Enviando pedido de cancelamento...', 'info');
 
